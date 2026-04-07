@@ -1,1 +1,1095 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The New Valdoria ✦ Serveur Minecraft</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-start: #0a0818;
+      --bg-mid: #120f2e;
+      --bg-end: #1a1540;
+      --primary: #9b59b6;
+      --primary-light: #a569bd;
+      --secondary: #f1c40f;
+      --accent: #e74c3c;
+      --success: #2ecc71;
+      --card-bg: rgba(25, 20, 50, 0.85);
+      --card-border: rgba(155, 89, 182, 0.4);
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --glow-purple: 0 0 20px rgba(155, 89, 182, 0.6);
+      --glow-gold: 0 0 20px rgba(241, 196, 15, 0.5);
+    }
 
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: 
+        radial-gradient(ellipse at 20% 30%, rgba(155,89,182,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(241,196,15,0.08) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* Particules */
+    .particle {
+      position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+      opacity: 0.3;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(155,89,182,0.4); }
+      50% { box-shadow: 0 0 40px rgba(155,89,182,0.8); }
+    }
+
+    /* ===== NAVBAR ===== */
+    .navbar {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      width: 95%; max-width: 1200px;
+      background: rgba(18, 15, 46, 0.95);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px; padding: 0.8rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 1000; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    .logo {
+      font-size: 1.3rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--secondary), #f39c12);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .nav-links { display: flex; gap: 6px; }
+    .nav-links a {
+      padding: 0.6rem 1.2rem; border-radius: 12px;
+      color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
+      transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: rgba(155, 89, 182, 0.25); color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .btn-connect {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white; padding: 0.6rem 1.5rem; border-radius: 12px;
+      font-weight: 700; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 8px; font-size: 0.9rem;
+      transition: all 0.3s ease; box-shadow: var(--glow-purple);
+    }
+    .btn-connect:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 6px 25px rgba(155,89,182,0.6); }
+
+    .mobile-toggle { display: none; background: none; border: none; color: white; font-size: 1.4rem; cursor: pointer; }
+
+    /* ===== SECTIONS ===== */
+    .section {
+      display: none; min-height: 100vh; padding: 100px 20px 50px;
+      max-width: 1200px; margin: 0 auto; position: relative; z-index: 1;
+    }
+    .section.active {
+      display: flex; flex-direction: column; align-items: center;
+      animation: fadeUp 0.6s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== HERO ===== */
+    .hero-content { text-align: center; width: 100%; max-width: 900px; }
+
+    .main-title {
+      font-size: 3.8rem; font-weight: 900; margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #fff 0%, var(--secondary) 50%, var(--primary) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 30px rgba(155,89,182,0.5));
+      animation: titleGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { filter: drop-shadow(0 0 20px rgba(155,89,182,0.4)); }
+      50% { filter: drop-shadow(0 0 40px rgba(241,196,15,0.6)); }
+    }
+
+    .hero-tagline {
+      font-size: 1.3rem; color: var(--text-muted); margin-bottom: 3rem;
+      font-weight: 500; letter-spacing: 0.5px;
+    }
+
+    /* Server Info Card - Nouveau Design */
+    .server-showcase {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px; padding: 2.5rem;
+      backdrop-filter: blur(20px);
+      margin-bottom: 2.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), var(--glow-purple);
+      position: relative; overflow: hidden;
+    }
+
+    .server-showcase::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--primary), var(--secondary), var(--primary), transparent);
+      animation: shimmer 3s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .server-header {
+      text-align: center; color: var(--secondary); font-weight: 800;
+      font-size: 1.2rem; margin-bottom: 2rem;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      text-transform: uppercase; letter-spacing: 2px;
+    }
+
+    .server-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem; margin-bottom: 2rem;
+    }
+
+    .server-stat {
+      background: rgba(155, 89, 182, 0.1);
+      border: 1px solid rgba(155, 89, 182, 0.3);
+      border-radius: 16px; padding: 1.2rem;
+      display: flex; align-items: center; gap: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .server-stat:hover {
+      background: rgba(155, 89, 182, 0.2);
+      transform: translateX(5px);
+      border-color: var(--primary);
+    }
+
+    .stat-icon {
+      width: 50px; height: 50px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; color: white;
+      box-shadow: 0 4px 15px rgba(155,89,182,0.4);
+    }
+
+    .stat-content { flex: 1; text-align: left; }
+    .stat-label { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 4px; }
+    .stat-value { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .stat-value.highlight { color: var(--secondary); }
+    .stat-value.online { color: var(--success); }
+
+    .ip-container {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(241,196,15,0.3);
+      border-radius: 12px; padding: 0.8rem 1.2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .ip-label { color: var(--text-muted); font-size: 0.9rem; margin-right: 1rem; }
+    .ip-code {
+      font-family: 'Courier New', monospace; color: var(--secondary);
+      font-weight: 700; font-size: 1rem; letter-spacing: 1px;
+    }
+
+    .btn-copy {
+      background: rgba(241,196,15,0.15); border: 1px solid var(--secondary);
+      color: var(--secondary); padding: 0.5rem 1rem; border-radius: 10px;
+      cursor: pointer; transition: all 0.3s ease; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-copy:hover {
+      background: var(--secondary); color: #000;
+      transform: scale(1.05);
+    }
+
+    .action-buttons {
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    }
+
+    .btn-discord {
+      background: linear-gradient(135deg, #5865F2, #4752c4);
+      color: white; padding: 1rem 2rem; border-radius: 14px;
+      font-weight: 700; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s ease; font-size: 1rem;
+      box-shadow: 0 4px 20px rgba(88,101,242,0.4);
+    }
+    .btn-discord:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(88,101,242,0.6); }
+
+    .btn-play {
+      background: linear-gradient(135deg, var(--success), #27ae60);
+      color: white; padding: 1rem 2rem; border-radius: 14px;
+      font-weight: 700; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      transition: all 0.3s ease; font-size: 1rem;
+      box-shadow: 0 4px 20px rgba(46,204,113,0.4);
+    }
+    .btn-play:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(46,204,113,0.6); }
+
+    /* Stats Cards */
+    .stats-showcase {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem; width: 100%;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 1.8rem;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(155,89,182,0.1), transparent);
+      opacity: 0; transition: opacity 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+      box-shadow: 0 15px 40px rgba(155,89,182,0.3);
+    }
+
+    .stat-card:hover::before { opacity: 1; }
+
+    .stat-card .icon {
+      font-size: 2.5rem; margin-bottom: 0.8rem;
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .stat-card .value {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .label {
+      color: var(--text-muted); font-size: 0.9rem; font-weight: 500;
+    }
+
+    /* ===== BOUTIQUE ===== */
+    .page-title {
+      text-align: center; margin-bottom: 3rem;
+    }
+    .page-title h2 {
+      font-size: 2.5rem; font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--secondary));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .page-title p { color: var(--text-muted); font-size: 1.1rem; }
+
+    .shop-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem; width: 100%; max-width: 1000px; margin-bottom: 3rem;
+    }
+
+    .shop-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px; padding: 2rem;
+      text-align: center; position: relative;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+    }
+
+    .shop-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--primary);
+      box-shadow: 0 20px 50px rgba(155,89,182,0.3);
+    }
+
+    .shop-card.locked { opacity: 0.7; }
+    .shop-card.locked:hover { transform: none; }
+
+    .lock-overlay {
+      position: absolute; inset: 0;
+      background: rgba(10,8,25,0.92);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      border-radius: 24px; z-index: 5;
+    }
+    .lock-overlay i { font-size: 3rem; color: var(--secondary); margin-bottom: 10px; }
+    .lock-overlay span { color: var(--text-muted); font-weight: 600; }
+
+    .shop-card h3 { font-size: 1.5rem; margin-bottom: 1rem; color: #fff; }
+    .shop-card .emoji { font-size: 4rem; display: block; margin: 1rem 0; animation: bounce 2s infinite; }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .shop-card ul { list-style: none; text-align: left; margin: 1.5rem 0; color: var(--text-muted); }
+    .shop-card ul li { padding: 6px 0; display: flex; align-items: center; gap: 8px; }
+    .shop-card ul li i { color: var(--success); }
+
+    .price-display { font-size: 1.8rem; font-weight: 800; color: var(--secondary); margin: 1.5rem 0; }
+
+    .btn-buy {
+      width: 100%; padding: 1rem; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: white; font-weight: 700; cursor: pointer; font-size: 1rem;
+      transition: all 0.3s ease; box-shadow: var(--glow-purple);
+    }
+    .btn-buy:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(155,89,182,0.6); }
+    .btn-buy:disabled { background: #2a2a3e; cursor: not-allowed; transform: none; box-shadow: none; color: #666; }
+
+    .daily-box {
+      background: linear-gradient(135deg, rgba(155,89,182,0.2), rgba(241,196,15,0.1));
+      border: 2px solid var(--card-border); border-radius: 24px;
+      padding: 2rem; text-align: center; max-width: 500px; width: 100%;
+    }
+    .daily-box h3 { margin-bottom: 1rem; color: #fff; font-size: 1.3rem; }
+    .timer-bar {
+      background: rgba(0,0,0,0.4); padding: 12px 24px; border-radius: 14px;
+      display: inline-flex; align-items: center; gap: 10px; margin: 1rem 0;
+      border: 1px solid rgba(241,196,15,0.3);
+    }
+    #countdown { color: var(--secondary); font-family: monospace; font-weight: 700; font-size: 1.2rem; }
+
+    /* ===== PROFIL ===== */
+    .profile-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 28px; padding: 3rem;
+      text-align: center; max-width: 550px; width: 100%;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .profile-head { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2.5rem; justify-content: center; }
+    .avatar {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; color: white;
+      box-shadow: 0 8px 30px rgba(155,89,182,0.5);
+    }
+    .uname { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.5rem; }
+    .rank { 
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+    }
+
+    .pstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 2rem 0; }
+    .ps-item { 
+      background: rgba(155,89,182,0.1); padding: 1.2rem; border-radius: 16px;
+      border: 1px solid rgba(155,89,182,0.2);
+    }
+    .ps-item i { color: var(--secondary); font-size: 1.5rem; margin-bottom: 8px; }
+    .ps-item .v { display: block; font-weight: 800; font-size: 1.3rem; color: #fff; }
+    .ps-item .l { display: block; font-size: 0.8rem; color: var(--text-muted); }
+
+    .login-prompt {
+      text-align: center; background: var(--card-bg);
+      border: 2px dashed var(--card-border);
+      padding: 3.5rem 2.5rem; border-radius: 24px; max-width: 450px;
+    }
+    .login-prompt i { font-size: 4rem; color: var(--text-muted); margin-bottom: 1.5rem; opacity: 0.6; }
+
+    /* ===== MODAL ===== */
+    .modal-bg {
+      display: none; position: fixed; inset: 0;
+      background: rgba(5,3,15,0.95); backdrop-filter: blur(10px);
+      z-index: 2000; align-items: center; justify-content: center;
+    }
+    .modal-bg.active { display: flex; }
+
+    .modal-box {
+      background: linear-gradient(135deg, #151230, #1a1540);
+      border: 2px solid var(--card-border);
+      border-radius: 28px; padding: 2.5rem;
+      width: 90%; max-width: 400px; position: relative;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.6);
+    }
+    .modal-close {
+      position: absolute; top: 18px; right: 20px; font-size: 1.6rem;
+      cursor: pointer; color: var(--text-muted); transition: 0.3s;
+    }
+    .modal-close:hover { color: white; transform: rotate(90deg); }
+
+    .auth-tabs { display: flex; margin-bottom: 2rem; gap: 0; border-radius: 14px; overflow: hidden; }
+    .atb {
+      flex: 1; padding: 12px; background: rgba(0,0,0,0.3); border: none;
+      color: var(--text-muted); font-weight: 700; cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .atb.active { background: var(--primary); color: white; }
+
+    .aform { display: none; } .aform.active { display: block; }
+    .fg { margin-bottom: 1.3rem; }
+    .fg label { display: block; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+    .fg input {
+      width: 100%; padding: 12px 16px; background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(155,89,182,0.3); border-radius: 12px;
+      color: white; font-size: 1rem; transition: all 0.3s ease;
+    }
+    .fg input:focus { outline: none; border-color: var(--primary); box-shadow: var(--glow-purple); }
+
+    /* ===== ADMIN ===== */
+    .admin-panel {
+      display: none; position: fixed; inset: 0; background: #0a0818;
+      z-index: 3000; overflow-y: auto; padding: 2rem;
+    }
+    .admin-panel.active { display: block; animation: fadeUp 0.4s ease; }
+
+    .adm-head { 
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2.5rem; padding-bottom: 1.5rem;
+      border-bottom: 2px solid var(--card-border);
+    }
+    .adm-head h2 { color: var(--secondary); display: flex; align-items: center; gap: 10px; font-size: 1.8rem; }
+
+    .adm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin-bottom: 2rem; }
+    .adm-card { 
+      background: var(--card-bg); padding: 2rem; border-radius: 20px;
+      border: 1px solid var(--card-border);
+    }
+    .adm-card h3 { color: var(--secondary); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; font-size: 1.2rem; }
+
+    .adm-table { width: 100%; border-collapse: collapse; }
+    .adm-table th, .adm-table td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); color: var(--text-muted); }
+    .adm-table th { color: var(--secondary); font-weight: 700; }
+    .adm-table button { background: var(--primary); border: none; color: white; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+
+    .trow { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .tsw { position: relative; width: 52px; height: 26px; }
+    .tsw input { opacity: 0; width: 0; height: 0; }
+    .tsl { position: absolute; cursor: pointer; inset: 0; background: #2a2a3e; border-radius: 26px; transition: 0.3s; }
+    .tsl:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+    input:checked + .tsl { background: var(--primary); }
+    input:checked + .tsl:before { transform: translateX(26px); }
+
+    .adm-footer { 
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 1.5rem; border-top: 2px solid var(--card-border);
+      color: var(--text-muted);
+    }
+    .btn-exit { 
+      background: var(--accent); color: white; border: none;
+      padding: 10px 22px; border-radius: 12px; cursor: pointer; font-weight: 700;
+    }
+
+    /* ===== TOAST ===== */
+    .toast-wrap { position: fixed; top: 100px; right: 20px; z-index: 5000; display: flex; flex-direction: column; gap: 12px; }
+    .toast {
+      background: linear-gradient(135deg, #1a1740, #252050);
+      padding: 16px 24px; border-radius: 16px;
+      border-left: 4px solid var(--primary); min-width: 300px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: slideIn 0.4s ease;
+      display: flex; align-items: center; gap: 12px; font-size: 0.95rem; font-weight: 600;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--accent); }
+    .toast.warning { border-left-color: var(--secondary); }
+    @keyframes slideIn { from { transform: translateX(120%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .navbar { top: 10px; padding: 0.6rem 1rem; }
+      .nav-links { display: none; position: absolute; top: 70px; left: 5%; width: 90%; background: #121028; flex-direction: column; border-radius: 16px; padding: 1rem; border: 1px solid var(--card-border); }
+      .nav-links.active { display: flex; }
+      .mobile-toggle { display: block; }
+      .main-title { font-size: 2.5rem; }
+      .server-grid { grid-template-columns: 1fr; }
+      .pstats { grid-template-columns: 1fr; }
+      .shop-grid { grid-template-columns: 1fr; max-width: 350px; }
+      .action-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo"><i class="fas fa-gem"></i> The New Valdoria</div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" class="active"><i class="fas fa-home"></i> Accueil</a></li>
+      <li><a href="#shop"><i class="fas fa-store"></i> Boutique</a></li>
+      <li><a href="#profile"><i class="fas fa-user"></i> Profil</a></li>
+      <li><a href="#" id="adminTrigger"><i class="fas fa-crown"></i> Accès Réservé</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button id="authBtn" class="btn-connect"><i class="fas fa-sign-in-alt"></i> <span>Connexion</span></button>
+      <button class="mobile-toggle" id="mobileToggle"><i class="fas fa-bars"></i></button>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <section id="home" class="section active">
+    <div class="hero-content">
+      <h1 class="main-title">✦ The New Valdoria ✦</h1>
+      <p class="hero-tagline">Plongez dans un univers Minecraft unique où l'aventure n'a pas de limites</p>
+
+      <div class="server-showcase">
+        <div class="server-header">
+          <i class="fas fa-server"></i>
+          <span>Informations du Serveur</span>
+        </div>
+
+        <div class="ip-container">
+          <div>
+            <span class="ip-label"><i class="fas fa-network-wired"></i> IP du Serveur</span>
+            <span class="ip-code" id="serverIP">151.240.100.21:25582</span>
+          </div>
+          <button class="btn-copy" id="copyIP"><i class="far fa-copy"></i> Copier</button>
+        </div>
+
+        <div class="server-grid">
+          <div class="server-stat">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-content">
+              <div class="stat-label">Joueurs Inscrits</div>
+              <div class="stat-value highlight" id="playerCount">54</div>
+            </div>
+          </div>
+
+          <div class="server-stat">
+            <div class="stat-icon"><i class="fas fa-gift"></i></div>
+            <div class="stat-content">
+              <div class="stat-label">Caisses Ouvertes</div>
+              <div class="stat-value" id="casesOpened">23</div>
+            </div>
+          </div>
+
+          <div class="server-stat">
+            <div class="stat-icon"><i class="fas fa-circle"></i></div>
+            <div class="stat-content">
+              <div class="stat-label">Statut du Serveur</div>
+              <div class="stat-value online"><i class="fas fa-check-circle"></i> En ligne</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <a href="https://discord.gg/vGBAVhcfWq" target="_blank" class="btn-discord">
+            <i class="fab fa-discord"></i> Rejoindre le Discord
+          </a>
+          <button class="btn-play" id="launchBtn">
+            <i class="fas fa-play"></i> Jouer Maintenant
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-showcase">
+        <div class="stat-card">
+          <div class="icon"><i class="fas fa-coins"></i></div>
+          <div class="value" id="totalMoney">108,798$</div>
+          <div class="label">Économie Totale</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon"><i class="fas fa-calendar-alt"></i></div>
+          <div class="value">12</div>
+          <div class="label">Événements/mois</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon"><i class="fas fa-shield-alt"></i></div>
+          <div class="value">99.9%</div>
+          <div class="label">Uptime</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOUTIQUE -->
+  <section id="shop" class="section">
+    <div class="page-title">
+      <h2><i class="fas fa-store"></i> Boutique Royale</h2>
+      <p>Découvrez nos loot boxes exclusives</p>
+    </div>
+
+    <div class="shop-grid">
+      <div class="shop-card available">
+        <h3>Box Améthyste</h3>
+        <span class="emoji">💜</span>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> Items rares et uniques</li>
+          <li><i class="fas fa-check-circle"></i> Grades exclusifs</li>
+          <li><i class="fas fa-check-circle"></i> Effets spéciaux</li>
+        </ul>
+        <div class="price-display">1200 <i class="fas fa-coins"></i></div>
+        <button class="btn-buy" data-price="1200" data-box="Box Améthyste">Acheter Maintenant</button>
+      </div>
+
+      <div class="shop-card locked locked-by-default">
+        <div class="lock-overlay"><i class="fas fa-lock"></i><span>Bientôt disponible</span></div>
+        <h3>Box Émeraude</h3>
+        <span class="emoji">💚</span>
+        <ul><li><i class="fas fa-check-circle"></i> Équipements légendaires</li></ul>
+        <div class="price-display">2500 <i class="fas fa-coins"></i></div>
+        <button class="btn-buy" disabled data-price="2500" data-box="Box Émeraude">Verrouillée</button>
+      </div>
+
+      <div class="shop-card locked locked-by-default">
+        <div class="lock-overlay"><i class="fas fa-lock"></i><span>Bientôt disponible</span></div>
+        <h3>Box Rubis</h3>
+        <span class="emoji">❤️</span>
+        <ul><li><i class="fas fa-check-circle"></i> Armes mythiques</li></ul>
+        <div class="price-display">3000 <i class="fas fa-coins"></i></div>
+        <button class="btn-buy" disabled data-price="3000" data-box="Box Rubis">Verrouillée</button>
+      </div>
+    </div>
+
+    <div class="daily-box">
+      <h3><i class="fas fa-calendar-day"></i> Récompense Quotidienne</h3>
+      <p style="color:var(--text-muted);margin-bottom:1rem">Réclamez votre bonus toutes les 24h !</p>
+      <div class="timer-bar"><i class="fas fa-clock"></i> Prochain dans : <span id="countdown">--:--:--</span></div>
+      <button id="claimReward" class="btn-play" style="margin:1rem auto 0;display:flex"><i class="fas fa-gift"></i> Réclamer ma récompense</button>
+    </div>
+  </section>
+
+  <!-- PROFIL -->
+  <section id="profile" class="section">
+    <div class="page-title"><h2><i class="fas fa-user-circle"></i> Mon Profil</h2></div>
+
+    <div class="profile-card" id="loggedInProfile" style="display:none;">
+      <div class="profile-head">
+        <div class="avatar"><i class="fas fa-user"></i></div>
+        <div>
+          <div class="uname" id="username">Joueur</div>
+          <span class="rank" id="userRank">Membre</span>
+        </div>
+      </div>
+      <div class="pstats">
+        <div class="ps-item">
+          <i class="fas fa-coins"></i>
+          <span class="v" id="userBalance">455$</span>
+          <span class="l">Solde</span>
+        </div>
+        <div class="ps-item">
+          <i class="fas fa-gift"></i>
+          <span class="v" id="userRewards">0</span>
+          <span class="l">Récompenses</span>
+        </div>
+        <div class="ps-item">
+          <i class="fas fa-box-open"></i>
+          <span class="v" id="userBoxes">0</span>
+          <span class="l">Boxes</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button id="logoutBtn" style="background:rgba(231,76,60,0.2);color:#e74c3c;border:1px solid #e74c3c;padding:12px 24px;border-radius:12px;cursor:pointer;font-weight:700"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+        <button id="refreshBalance" class="btn-play" style="padding:12px 24px"><i class="fas fa-sync-alt"></i> Actualiser</button>
+      </div>
+    </div>
+
+    <div class="login-prompt" id="loggedOutProfile">
+      <i class="fas fa-lock"></i>
+      <h3 style="margin-bottom:0.8rem">Espace Membre</h3>
+      <p style="color:var(--text-muted);margin-bottom:2rem">Connectez-vous pour accéder à votre compte et gérer vos récompenses.</p>
+      <button id="loginFromProfile" class="btn-connect" style="padding:12px 28px;margin:0 auto;display:flex"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+    </div>
+  </section>
+
+  <!-- MODAL AUTH -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal-box">
+      <span class="modal-close" id="closeAuth">&times;</span>
+      <div class="auth-tabs">
+        <button class="atb active" data-tab="login">Connexion</button>
+        <button class="atb" data-tab="register">Inscription</button>
+      </div>
+      <form id="loginForm" class="aform active">
+        <div class="fg"><label>Identifiant</label><input type="text" id="loginUsername" placeholder="Votre pseudo" required></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" id="loginPassword" placeholder="••••••••" required></div>
+        <button type="submit" class="btn-connect" style="width:100%;justify-content:center;padding:14px;margin-top:0.5rem"><i class="fas fa-sign-in-alt"></i> Se connecter</button>
+      </form>
+      <form id="registerForm" class="aform">
+        <div class="fg"><label>Pseudo</label><input type="text" id="regUsername" placeholder="Choisissez un pseudo" required minlength="3"></div>
+        <div class="fg"><label>Email</label><input type="email" id="regEmail" placeholder="votre@email.com" required></div>
+        <div class="fg"><label>Mot de passe</label><input type="password" id="regPassword" placeholder="6 caractères minimum" required minlength="6"></div>
+        <button type="submit" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--secondary),#f39c12);color:#000;font-weight:800;cursor:pointer;font-size:1rem;margin-top:0.5rem"><i class="fas fa-user-plus"></i> Créer mon compte</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="adm-head">
+      <h2><i class="fas fa-crown"></i> Administration</h2>
+      <button id="adminLogout" class="btn-exit"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+    </div>
+
+    <div class="adm-grid">
+      <div class="adm-card">
+        <h3><i class="fas fa-users"></i> Utilisateurs</h3>
+        <table class="adm-table"><thead><tr><th>Pseudo</th><th>Solde</th><th>Action</th></tr></thead><tbody id="usersTableBody"></tbody></table>
+      </div>
+
+      <div class="adm-card">
+        <h3><i class="fas fa-coins"></i> Modifier le solde</h3>
+        <div class="fg"><label>Joueur</label><select id="adminUserSelect" style="width:100%;padding:12px;background:rgba(0,0,0,0.4);border:1px solid rgba(155,89,182,0.3);border-radius:12px;color:white"></select></div>
+        <div class="fg"><label>Nouveau solde</label><input type="number" id="adminBalanceInput" placeholder="Montant"></div>
+        <button id="updateBalanceBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:var(--primary);color:white;font-weight:700;cursor:pointer"><i class="fas fa-save"></i> Sauvegarder</button>
+      </div>
+
+      <div class="adm-card">
+        <h3><i class="fas fa-globe"></i> Boutique Globale</h3>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:1.5rem">Contrôlez l'affichage des boxes pour tous les visiteurs.</p>
+        <button id="unlockAllBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:var(--success);color:white;font-weight:700;cursor:pointer;margin-bottom:0.8rem">🔓 Tout Débloquer</button>
+        <button id="lockAllBtn" style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.2);background:transparent;color:white;font-weight:700;cursor:pointer">🔒 Tout Verrouiller</button>
+      </div>
+
+      <div class="adm-card">
+        <h3><i class="fas fa-cogs"></i> Configuration</h3>
+        <div class="trow"><span>Box Émeraude</span><label class="tsw"><input type="checkbox" id="toggleEmerald"><span class="tsl"></span></label></div>
+        <div class="trow"><span>Box Rubis</span><label class="tsw"><input type="checkbox" id="toggleRuby"><span class="tsl"></span></label></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-wrap" id="toastContainer"></div>
+
+  <script>
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1490766120213545080/0zqKoyTlOAeLzNi1PPPeQ8F4JcK6LKG3R5yOhjymMQ9Lmtz20PoKnvRtjYxQi_wEhs--";
+
+    const App = {
+      user: null,
+      users: JSON.parse(localStorage.getItem('valdoria_users') || '[]'),
+      isAdmin: false,
+      lastReward: localStorage.getItem('valdoria_reward')
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        createParticles();
+        setupNav();
+        setupAuth();
+        setupShop();
+        setupProfile();
+        setupAdmin();
+        setupDaily();
+        setupCopyIP();
+        updateStats();
+        updateUI();
+        updateShopUI();
+        startCountdown();
+      } catch(e) {
+        console.error(e);
+        document.body.innerHTML = '<div style="color:white;text-align:center;padding:50px;font-family:sans-serif"><h2>⚠️ Erreur</h2><p>Ouvrez la console (F12)</p><button onclick="location.reload()" style="padding:12px 24px;cursor:pointer;margin-top:20px;background:#9b59b6;color:white;border:none;border-radius:12px">Recharger</button></div>';
+      }
+    });
+
+    function createParticles() {
+      const colors = ['#9b59b6', '#f1c40f', '#5865F2', '#e74c3c'];
+      for(let i = 0; i < 35; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const size = Math.random() * 6 + 2;
+        p.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;top:${Math.random()*100}%;animation:float ${Math.random()*6+4}s ease-in-out infinite;animation-delay:${Math.random()*2}s`;
+        document.body.appendChild(p);
+      }
+    }
+
+    function setupNav() {
+      document.querySelectorAll('a[href^="#"]').forEach(l => {
+        l.onclick = e => {
+          e.preventDefault();
+          const t = document.querySelector(l.getAttribute('href'));
+          if(t) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            t.classList.add('active');
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            l.classList.add('active');
+            document.getElementById('navLinks').classList.remove('active');
+          }
+        };
+      });
+      document.getElementById('mobileToggle').onclick = () => document.getElementById('navLinks').classList.toggle('active');
+      document.getElementById('adminTrigger').onclick = e => {
+        e.preventDefault();
+        if(App.isAdmin) document.getElementById('adminPanel').classList.add('active');
+        else { toast('🔐 Accès réservé', 'warning'); document.getElementById('authBtn').click(); }
+      };
+    }
+
+    function setupAuth() {
+      const modal = document.getElementById('authModal');
+      document.getElementById('authBtn').onclick = () => modal.classList.add('active');
+      document.getElementById('closeAuth').onclick = () => modal.classList.remove('active');
+      modal.onclick = e => { if(e.target === modal) modal.classList.remove('active'); };
+
+      document.querySelectorAll('.atb').forEach(b => {
+        b.onclick = () => {
+          document.querySelectorAll('.atb').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.aform').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          document.getElementById(b.dataset.tab + 'Form').classList.add('active');
+        };
+      });
+
+      document.getElementById('loginForm').onsubmit = e => {
+        e.preventDefault();
+        const u = document.getElementById('loginUsername').value.trim();
+        const p = document.getElementById('loginPassword').value;
+        if(u === 'admin' && p === '743474') {
+          App.isAdmin = true;
+          App.user = { username:'Admin', rank:'Administrateur', balance:99999 };
+          toast('👑 Connecté en tant qu\'Admin', 'success');
+          modal.classList.remove('active'); updateUI();
+        } else {
+          const usr = App.users.find(x => x.username === u && x.password === p);
+          if(usr) { App.user = usr; toast(`✅ Bienvenue ${usr.username}`, 'success'); modal.classList.remove('active'); updateUI(); }
+          else { toast('❌ Identifiants incorrects', 'error'); }
+        }
+      };
+
+      document.getElementById('registerForm').onsubmit = e => {
+        e.preventDefault();
+        const un = document.getElementById('regUsername').value.trim();
+        const em = document.getElementById('regEmail').value.trim();
+        const pw = document.getElementById('regPassword').value;
+        if(App.users.some(x => x.username === un)) { toast('❌ Pseudo déjà pris', 'error'); return; }
+        const nw = { id:Date.now(), username:un, email:em, password:pw, balance:455, rewards:0, boxes:0, rank:'Membre' };
+        App.users.push(nw); localStorage.setItem('valdoria_users', JSON.stringify(App.users));
+        toast('🎉 Compte créé ! +455$', 'success');
+        App.user = nw; modal.classList.remove('active'); updateUI();
+      };
+    }
+
+    function sendWebhook(boxName, username, price) {
+      fetch(DISCORD_WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: "🏰 The New Valdoria | Boutique",
+          avatar_url: "https://cdn-icons-png.flaticon.com/512/5264/5264754.png",
+          embeds: [{
+            title: "💎 Achat effectué",
+            description: `**${username}** vient d'acheter la **${boxName}**`,
+            color: 0x9b59b6,
+            fields: [
+              { name: "💰 Prix", value: `**${price}$**`, inline: true },
+              { name: "📅 Date", value: `**${new Date().toLocaleString('fr-FR')}**`, inline: true }
+            ],
+            footer: { text: "🏰 The New Valdoria" },
+            timestamp: new Date().toISOString()
+          }]
+        })
+      }).catch(err => console.warn("Webhook error:", err));
+    }
+
+    function setupShop() {
+      document.querySelectorAll('.btn-buy:not(:disabled)').forEach(btn => {
+        btn.onclick = () => {
+          if(!App.user || App.user.username === 'Admin') { toast('🔐 Connectez-vous', 'warning'); return; }
+          const price = parseInt(btn.dataset.price);
+          const boxName = btn.dataset.box;
+          if(App.user.balance >= price) {
+            App.user.balance -= price;
+            App.user.boxes = (App.user.boxes || 0) + 1;
+            saveUser();
+            sendWebhook(boxName, App.user.username, price);
+            toast(`🎁 ${boxName} achetée !`, 'success');
+            updateUI();
+          } else { toast('❌ Solde insuffisant', 'error'); }
+        };
+      });
+    }
+
+    function setupProfile() {
+      document.getElementById('refreshBalance').onclick = () => { if(App.user) { toast('🔄 Actualisé', 'success'); updateUI(); } };
+      document.getElementById('logoutBtn').onclick = () => {
+        if(App.user?.username === 'Admin') App.isAdmin = false;
+        App.user = null; toast('👋 Déconnecté', 'success'); updateUI();
+      };
+      document.getElementById('loginFromProfile').onclick = () => document.getElementById('authModal').classList.add('active');
+    }
+
+    function setupAdmin() {
+      document.getElementById('adminLogout').onclick = () => {
+        App.isAdmin = false; App.user = null;
+        document.getElementById('adminPanel').classList.remove('active');
+        toast('🔒 Déconnexion', 'success'); updateUI();
+      };
+
+      document.getElementById('updateBalanceBtn').onclick = () => {
+        const id = document.getElementById('adminUserSelect').value;
+        const bal = parseInt(document.getElementById('adminBalanceInput').value);
+        if(id && !isNaN(bal)) {
+          const u = App.users.find(x => x.id == id);
+          if(u) { u.balance = bal; saveUser(); toast('✅ Mis à jour', 'success'); renderAdminUsers(); }
+        }
+      };
+
+      document.getElementById('unlockAllBtn').onclick = () => {
+        localStorage.setItem('valdoria_global_unlock', 'true');
+        updateShopUI(); toast('🔓 Boxes débloquées', 'success');
+      };
+      document.getElementById('lockAllBtn').onclick = () => {
+        localStorage.setItem('valdoria_global_unlock', 'false');
+        updateShopUI(); toast('🔒 Boxes verrouillées', 'success');
+      };
+
+      document.getElementById('toggleEmerald').onchange = e => toast(e.target.checked ? '🔓 Émeraude activée' : '🔒 Verrouillée', 'warning');
+      document.getElementById('toggleRuby').onchange = e => toast(e.target.checked ? '🔓 Rubis activé' : '🔒 Verrouillé', 'warning');
+    }
+
+    function updateShopUI() {
+      const unlocked = localStorage.getItem('valdoria_global_unlock') === 'true';
+      document.querySelectorAll('.shop-card.locked-by-default').forEach(card => {
+        const overlay = card.querySelector('.lock-overlay');
+        const btn = card.querySelector('.btn-buy');
+        if(unlocked) {
+          card.classList.remove('locked'); card.classList.add('available');
+          overlay.style.display = 'none';
+          btn.disabled = false; btn.textContent = 'Acheter';
+        } else {
+          card.classList.add('locked'); card.classList.remove('available');
+          overlay.style.display = 'flex';
+          btn.disabled = true; btn.textContent = 'Verrouillée';
+        }
+      });
+    }
+
+    function setupDaily() {
+      document.getElementById('claimReward').onclick = () => {
+        if(!App.user) { toast('🔐 Connectez-vous', 'warning'); return; }
+        const btn = document.getElementById('claimReward');
+        if(btn.disabled) { toast('⏳ Revenez plus tard', 'warning'); return; }
+        const r = Math.random() > 0.5 ? {t:'money',v:Math.floor(Math.random()*150)+50} : {t:'box',v:'Box Améthyste 💜'};
+        if(r.t==='money') { App.user.balance += r.v; toast(`💰 +${r.v}$`, 'success'); }
+        else { App.user.boxes = (App.user.boxes||0)+1; toast(`🎁 ${r.v}`, 'success'); }
+        App.lastReward = new Date().toISOString();
+        localStorage.setItem('valdoria_reward', App.lastReward);
+        saveUser(); btn.disabled = true; startCountdown(); updateUI();
+      };
+    }
+
+    function startCountdown() {
+      const el = document.getElementById('countdown');
+      const btn = document.getElementById('claimReward');
+      const tick = () => {
+        if(!App.lastReward) { el.textContent = 'Disponible !'; btn.disabled = false; return; }
+        const diff = 86400000 - (Date.now() - new Date(App.lastReward).getTime());
+        if(diff <= 0) { el.textContent = 'Disponible !'; btn.disabled = false; }
+        else {
+          const h = Math.floor(diff/3600000);
+          const m = Math.floor((diff%3600000)/60000);
+          const s = Math.floor((diff%60000)/1000);
+          el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+          btn.disabled = true;
+        }
+      };
+      tick(); setInterval(tick, 1000);
+    }
+
+    function setupCopyIP() {
+      document.getElementById('copyIP').onclick = async () => {
+        const ip = document.getElementById('serverIP').textContent;
+        try { await navigator.clipboard.writeText(ip); toast('📋 IP copiée !', 'success'); }
+        catch { toast(`📋 IP : ${ip}`, 'warning'); }
+      };
+      document.getElementById('launchBtn').onclick = () => toast('🎮 Lancement...', 'success');
+    }
+
+    function updateUI() {
+      const btn = document.getElementById('authBtn');
+      const logged = document.getElementById('loggedInProfile');
+      const notLogged = document.getElementById('loggedOutProfile');
+      if(App.user) {
+        btn.innerHTML = `<i class="fas fa-user"></i> <span>${App.user.username}</span>`;
+        btn.onclick = () => navigateTo('profile');
+        logged.style.display = 'block'; notLogged.style.display = 'none';
+        document.getElementById('username').textContent = App.user.username;
+        document.getElementById('userRank').textContent = App.user.rank || 'Membre';
+        document.getElementById('userBalance').textContent = App.user.balance + '$';
+        document.getElementById('userRewards').textContent = App.user.rewards || 0;
+        document.getElementById('userBoxes').textContent = App.user.boxes || 0;
+        if(App.user.username === 'Admin') renderAdminUsers();
+      } else {
+        btn.innerHTML = `<i class="fas fa-sign-in-alt"></i> <span>Connexion</span>`;
+        btn.onclick = () => document.getElementById('authModal').classList.add('active');
+        logged.style.display = 'none'; notLogged.style.display = 'block';
+      }
+    }
+
+    function renderAdminUsers() {
+      const tbody = document.getElementById('usersTableBody');
+      const select = document.getElementById('adminUserSelect');
+      if(!tbody) return;
+      tbody.innerHTML = ''; select.innerHTML = '<option value="">Choisir...</option>';
+      App.users.forEach(u => {
+        if(u.username === 'Admin') return;
+        tbody.innerHTML += `<tr><td>${u.username}</td><td>${u.balance}$</td><td><button onclick="editBal(${u.id})"><i class="fas fa-edit"></i></button></td></tr>`;
+        select.innerHTML += `<option value="${u.id}">${u.username} (${u.balance}$)</option>`;
+      });
+    }
+
+    window.editBal = function(id) {
+      const u = App.users.find(x => x.id === id);
+      if(u) {
+        const val = prompt(`Solde pour ${u.username}:`, u.balance);
+        if(val && !isNaN(parseInt(val))) {
+          u.balance = parseInt(val); saveUser();
+          toast('✅ Mis à jour', 'success');
+          renderAdminUsers(); updateUI();
+        }
+      }
+    };
+
+    function saveUser() {
+      const i = App.users.findIndex(x => x.id === App.user?.id);
+      if(i !== -1) App.users[i] = App.user;
+      localStorage.setItem('valdoria_users', JSON.stringify(App.users));
+    }
+
+    function updateStats() {
+      const total = App.users.reduce((s,u) => s + (u.balance||0), 0);
+      document.getElementById('totalMoney').textContent = total.toLocaleString() + '$';
+      setInterval(() => {
+        document.getElementById('playerCount').textContent = 52 + Math.floor(Math.random()*5) - 2;
+        document.getElementById('casesOpened').textContent = 21 + Math.floor(Math.random()*3);
+      }, 30000);
+    }
+
+    function navigateTo(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+      document.querySelector(`a[href="#${id}"]`)?.classList.add('active');
+    }
+
+    function toast(msg, type='info') {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      const icons = { success:'check-circle', error:'times-circle', warning:'exclamation-triangle', info:'info-circle' };
+      t.innerHTML = `<i class="fas fa-${icons[type]||icons.info}"></i> ${msg}`;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+  </script>
+</body>
+</html>
